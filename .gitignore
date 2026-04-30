@@ -32,10 +32,6 @@ frontend/.next/
 .vscode/
 .idea/
 
-# Local AI/tool state
-.codex/
-.geminisystem
-
 # Local AI tool state
 .codex/
 .geminisystem
@@ -45,6 +41,7 @@ frontend/.next/
 .geminisystem
 AGENTS.md
 backend/AGENTS.md
+backend/.codex
 docs/ai/
 scripts/
 *.prompt.md
