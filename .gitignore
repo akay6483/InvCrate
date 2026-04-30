@@ -35,3 +35,18 @@ frontend/.next/
 # Local AI/tool state
 .codex/
 .geminisystem
+
+# Local AI tool state
+.codex/
+.geminisystem
+
+# AI/local assistant artifacts
+.codex/
+.geminisystem
+AGENTS.md
+backend/AGENTS.md
+docs/ai/
+scripts/
+*.prompt.md
+*_context.md
+context_for_*.txt
