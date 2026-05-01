@@ -209,6 +209,8 @@ class ProductEnquiry(TimestampMixin, Base):
         nullable=False,
     )
     message: Mapped[str] = mapped_column(Text, nullable=False)
+    admin_reply: Mapped[str | None] = mapped_column(Text)
+    replied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[EnquiryStatus] = mapped_column(
         SQLEnum(EnquiryStatus, values_callable=enum_values, name="enquiry_status"),
         nullable=False,
@@ -256,5 +258,12 @@ class ShopSettings(TimestampMixin, Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, default=1)
     shop_name: Mapped[str] = mapped_column(String(255), nullable=False, default="InvCrate")
+    tagline: Mapped[str | None] = mapped_column(String(300))
+    address: Mapped[str | None] = mapped_column(Text)
+    phone: Mapped[str | None] = mapped_column(String(30))
     contact_email: Mapped[str | None] = mapped_column(String(255))
+    opening_hours: Mapped[str | None] = mapped_column(String(500))
+    maps_url: Mapped[str | None] = mapped_column(String(500))
+    about: Mapped[str | None] = mapped_column(Text)
+    logo_path: Mapped[str | None] = mapped_column(String(500))
     reservation_expiry_hours: Mapped[int] = mapped_column(nullable=False, default=24)

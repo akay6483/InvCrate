@@ -47,7 +47,8 @@ backend/AGENTS.md
 docs/ai/
 docs/issues/
 scripts/
-scripts/
+!backend/scripts/
+!backend/scripts/seed.py
 *.prompt.md
 *_context.md
 context_for_*.txt
