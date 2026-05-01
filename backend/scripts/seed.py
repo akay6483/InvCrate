@@ -37,7 +37,7 @@ async def seed() -> None:
             {
                 "id": uuid.uuid4(),
                 "email": "admin@invcrate.dev",
-                "hashed_password": hash_password("Admin@1234"),
+                "hashed_password": hash_password("Admin@1234!"),
                 "full_name": "Shop Admin",
                 "role": UserRole.admin,
                 "is_active": True,
@@ -45,7 +45,7 @@ async def seed() -> None:
             {
                 "id": uuid.uuid4(),
                 "email": "alice@example.com",
-                "hashed_password": hash_password("Customer@1"),
+                "hashed_password": hash_password("Alice@123!"),
                 "full_name": "Alice Nair",
                 "role": UserRole.customer,
                 "is_active": True,
@@ -53,7 +53,7 @@ async def seed() -> None:
             {
                 "id": uuid.uuid4(),
                 "email": "bob@example.com",
-                "hashed_password": hash_password("Customer@1"),
+                "hashed_password": hash_password("Bob@123!"),
                 "full_name": "Bob Menon",
                 "role": UserRole.customer,
                 "is_active": True,

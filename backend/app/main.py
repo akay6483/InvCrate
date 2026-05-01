@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api import categories, products, shop_settings
+from app.api import auth, categories, products, shop_settings
 from app.core.config import settings
 from app.db.session import get_db
 
@@ -13,11 +13,12 @@ app = FastAPI(title="InvCrate API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(products.router)
 app.include_router(categories.router)
 app.include_router(shop_settings.router)
