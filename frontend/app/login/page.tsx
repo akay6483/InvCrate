@@ -1,21 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import Link from "next/link";
 
-// 1. Define the strict rules for input validation
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
   password: z.string().min(8, "Password must be at least 8 characters."),
 });
 
-// TypeScript type based on the schema
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function CustomerLogin() {
-  // 2. Connect the rules to the form
+  const [serverError, setServerError] = useState<string | null>(null);
+
   const {
     register,
     handleSubmit,
@@ -24,18 +23,48 @@ export default function CustomerLogin() {
     resolver: zodResolver(loginSchema),
   });
 
-  // 3. Handle the submission
   const onSubmit = async (data: LoginFormValues) => {
-    console.log("Securely submitting customer data:", data);
-    // Future: Send data to FastAPI backend here
+    setServerError(null);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        setServerError(errorData.detail || "Invalid credentials");
+        return;
+      }
+
+      const cookies = Object.fromEntries(document.cookie.split(';').map(c => c.trim().split('=')));
+      const role = cookies['user_role'];
+
+      if (role === 'admin') {
+        window.location.href = '/admin/dashboard';
+      } else {
+        window.location.href = '/account';
+      }
+
+    } catch (err) {
+      console.error("Login submission error:", err);
+      setServerError("Network error. Please try again.");
+    }
   };
 
   return (
     <div className="max-w-md mx-auto mt-16 bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
       <div className="text-center mb-8">
         <h1 className="text-2xl font-bold text-slate-900">Welcome Back</h1>
-        <p className="text-slate-600 mt-2 text-sm">Log in to view your reservations and enquiries.</p>
+        <p className="text-slate-600 mt-2 text-sm">Log in to your account.</p>
       </div>
+
+      {serverError && (
+        <div className="mb-6 p-3 bg-red-50 text-red-700 text-sm rounded-md border border-red-200 text-center">
+          {serverError}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <div>
@@ -44,7 +73,7 @@ export default function CustomerLogin() {
             {...register("email")}
             type="email"
             className="w-full px-4 py-2 rounded-md border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            placeholder="you@example.com"
+            placeholder="alice@example.com"
           />
           {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
         </div>
@@ -63,18 +92,11 @@ export default function CustomerLogin() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 px-4 rounded-md transition-colors"
+          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 px-4 rounded-md transition-colors disabled:opacity-50"
         >
           {isSubmitting ? "Authenticating..." : "Log In"}
         </button>
       </form>
-
-      <div className="mt-6 text-center text-sm text-slate-600">
-        Don&apos;t have an account?{" "}
-        <Link href="/register" className="text-emerald-600 font-medium hover:underline">
-          Register here
-        </Link>
-      </div>
     </div>
   );
 }
