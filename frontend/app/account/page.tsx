@@ -107,7 +107,8 @@ export default function CustomerDashboard() {
                       <p className="font-medium text-slate-800">Regarding: {enq.product}</p>
                       <span className="text-xs text-slate-500">{enq.date}</span>
                     </div>
-                    <p className="text-sm text-slate-600 italic">"{enq.message}"</p>
+                    {/* Fixed unescaped quotes here */}
+                    <p className="text-sm text-slate-600 italic">&quot;{enq.message}&quot;</p>
                     <div className="mt-3 text-xs font-medium text-emerald-600">
                       Status: {enq.status}
                     </div>

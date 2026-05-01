@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     SECURE_MODE: bool = True
     ALLOWED_ORIGINS: str = "http://localhost:3000"
+    BASE_URL: str = "http://localhost:8000"
     UPLOAD_DIR: str = "./uploads"
     MAX_UPLOAD_SIZE_MB: int = 2
 
