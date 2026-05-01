@@ -70,7 +70,7 @@ export default function CustomerLogin() {
       </form>
 
       <div className="mt-6 text-center text-sm text-slate-600">
-        Don't have an account?{" "}
+        Don&apos;t have an account?{" "}
         <Link href="/register" className="text-emerald-600 font-medium hover:underline">
           Register here
         </Link>
