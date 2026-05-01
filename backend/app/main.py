@@ -1,9 +1,10 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.db.session import engine
+from app.db.session import get_db
 
 
 app = FastAPI(title="InvCrate API")
@@ -17,16 +18,17 @@ app.add_middleware(
 )
 
 
-@app.get("/health")
-async def health() -> dict[str, str]:
+@app.get("/api/v1/health")
+async def health(db: AsyncSession = Depends(get_db)) -> dict[str, bool | str]:
     try:
-        async with engine.connect() as connection:
-            await connection.execute(text("SELECT 1"))
-    except Exception as exc:
-        return {
-            "status": "ok",
-            "db": "disconnected",
-            "error": exc.__class__.__name__,
-        }
+        await db.execute(text("SELECT 1"))
+        db_ok = True
+    except Exception:
+        db_ok = False
 
-    return {"status": "ok", "db": "connected"}
+    return {
+        "status": "ok",
+        "db_connected": db_ok,
+        "secure_mode": settings.SECURE_MODE,
+        "version": "1.0.0",
+    }
