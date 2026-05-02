@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api import auth, categories, products, shop_settings
+from app.api import auth, categories, products, reservations, shop_settings
 from app.core.config import settings
 from app.db.session import get_db
 
@@ -22,6 +22,7 @@ app.include_router(auth.router)
 app.include_router(products.router)
 app.include_router(categories.router)
 app.include_router(shop_settings.router)
+app.include_router(reservations.router)
 
 
 @app.get("/api/v1/health")

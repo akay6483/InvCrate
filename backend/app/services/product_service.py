@@ -9,10 +9,20 @@ from app.db.models import AvailabilityStatus, Category, Product, ProductStatus
 from app.schemas.product import ProductPublicDetail, ProductPublicListItem
 
 
-def _asset_url(path: str | None) -> str | None:
+def build_image_url(path: str | None) -> str | None:
     if path is None:
         return None
     return f"{settings.BASE_URL.rstrip('/')}/{path.lstrip('/')}"
+
+
+def recalculate_availability(product: Product) -> None:
+    available_qty = product.total_stock - product.reserved_qty
+    if available_qty == 0:
+        product.availability = AvailabilityStatus.out_of_stock
+    elif available_qty <= product.low_stock_threshold:
+        product.availability = AvailabilityStatus.low_stock
+    else:
+        product.availability = AvailabilityStatus.in_stock
 
 
 def _to_list_item(product: Product) -> ProductPublicListItem:
@@ -23,7 +33,7 @@ def _to_list_item(product: Product) -> ProductPublicListItem:
         brand=product.brand,
         price=product.price,
         availability=product.availability,
-        image_url=_asset_url(product.image_path),
+        image_url=build_image_url(product.image_path),
         category_name=product.category.name if product.category else None,
         low_stock_threshold=product.low_stock_threshold,
         available_qty=product.total_stock - product.reserved_qty,
