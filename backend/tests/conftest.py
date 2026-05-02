@@ -3,6 +3,7 @@ import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
+from app.core.security import limiter
 from app.db.session import AsyncSessionLocal, engine
 from app.main import app
 from scripts.seed import seed
@@ -10,6 +11,7 @@ from scripts.seed import seed
 
 @pytest_asyncio.fixture(autouse=True)
 async def reset_seed() -> None:
+    limiter.reset()
     await reset_seed_data()
     await engine.dispose()
     yield

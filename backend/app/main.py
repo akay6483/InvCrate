@@ -1,14 +1,21 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api import auth, categories, products, reservations, shop_settings
+from app.api import auth, categories, enquiries, products, reservations, shop_settings
 from app.core.config import settings
+from app.core.security import limiter
 from app.db.session import get_db
 
 
 app = FastAPI(title="InvCrate API")
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_middleware(SlowAPIMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
@@ -23,6 +30,7 @@ app.include_router(products.router)
 app.include_router(categories.router)
 app.include_router(shop_settings.router)
 app.include_router(reservations.router)
+app.include_router(enquiries.router)
 
 
 @app.get("/api/v1/health")
