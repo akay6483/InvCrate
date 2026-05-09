@@ -1,115 +1,105 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Calendar, User, Package, Clock } from "lucide-react";
 
-// Mock Data for Reservations
-const MOCK_RESERVATIONS = [
-  { id: "RES-8830", customer: "sarah.j@example.com", product: "Apple iPhone 15", qty: 1, date: "Today, 08:30 AM", status: "PENDING" },
-  { id: "RES-8829", customer: "mike_w@example.com", product: "Sony WH-1000XM4", qty: 1, date: "Yesterday", status: "APPROVED" },
-  { id: "RES-8828", customer: "alex.d@example.com", product: "Anker 65W GaN", qty: 2, date: "Oct 24, 2023", status: "COMPLETED" },
-  { id: "RES-8827", customer: "emily_r@example.com", product: "HP Pavilion 15", qty: 1, date: "Oct 23, 2023", status: "EXPIRED" },
-];
+// Explicitly define the data shape to satisfy the linter
+interface Reservation {
+  id: string;
+  user_email: string;
+  product_name: string;
+  quantity: number;
+  status: string;
+  created_at: string;
+}
 
-export default function AdminReservations() {
-  const [reservations, setReservations] = useState(MOCK_RESERVATIONS);
-  const [filter, setFilter] = useState("ALL");
-
-  const updateStatus = (id: string, newStatus: string) => {
-    setReservations(reservations.map(res => 
-      res.id === id ? { ...res, status: newStatus } : res
-    ));
-  };
-
-  const filteredReservations = filter === "ALL" 
-    ? reservations 
-    : reservations.filter(res => res.status === filter);
+export default function AdminReservationsPage() {
+  // Pass the interface to useQuery so it knows the data is an array of Reservations
+  const { data: reservations, isLoading } = useQuery<Reservation[]>({
+    queryKey: ["admin", "reservations"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/reservations");
+      if (!res.ok) throw new Error("Failed to fetch reservations");
+      return res.json();
+    }
+  });
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div className="max-w-7xl mx-auto p-8 space-y-8">
+      <div className="flex justify-between items-end">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Reservations Manager</h1>
-          <p className="text-slate-500 text-sm mt-1">Approve holds and track customer pickups.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Reservation Logs</h1>
+          <p className="text-slate-500 text-sm mt-1">Monitor active and historical customer stock locks.</p>
         </div>
-        <Link href="/admin/dashboard" className="px-4 py-2 bg-white border border-slate-300 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors text-center w-full sm:w-auto">
-          Back to Dashboard
-        </Link>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        {["ALL", "PENDING", "APPROVED", "COMPLETED", "EXPIRED", "CANCELLED"].map((status) => (
-          <button 
-            key={status}
-            onClick={() => setFilter(status)}
-            className={`px-4 py-1.5 rounded-full text-sm font-medium border whitespace-nowrap transition-colors ${
-              filter === status 
-                ? 'bg-slate-900 border-slate-900 text-white' 
-                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-            }`}
-          >
-            {status}
-          </button>
-        ))}
-      </div>
-
-      {/* Data Table */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
-              <th className="px-6 py-4 font-semibold">Res ID</th>
-              <th className="px-6 py-4 font-semibold">Customer</th>
-              <th className="px-6 py-4 font-semibold">Product Details</th>
-              <th className="px-6 py-4 font-semibold">Date</th>
-              <th className="px-6 py-4 font-semibold text-center">Status</th>
-              <th className="px-6 py-4 font-semibold text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="text-sm divide-y divide-slate-200">
-            {filteredReservations.map((res) => (
-              <tr key={res.id} className="hover:bg-slate-50 transition-colors">
-                <td className="px-6 py-4 font-mono text-xs text-slate-500">{res.id}</td>
-                <td className="px-6 py-4 font-medium text-slate-900">{res.customer}</td>
-                <td className="px-6 py-4">
-                  <span className="text-slate-900">{res.product}</span>
-                  <span className="text-slate-500 ml-1">(x{res.qty})</span>
-                </td>
-                <td className="px-6 py-4 text-slate-600">{res.date}</td>
-                <td className="px-6 py-4 text-center">
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                    res.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' :
-                    res.status === 'PENDING' ? 'bg-amber-100 text-amber-700' :
-                    res.status === 'COMPLETED' ? 'bg-blue-100 text-blue-700' :
-                    'bg-slate-100 text-slate-600'
-                  }`}>
-                    {res.status}
-                  </span>
-                </td>
-                <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
-                  {res.status === 'PENDING' && (
-                    <>
-                      <button onClick={() => updateStatus(res.id, 'APPROVED')} className="text-emerald-600 hover:text-emerald-800 font-medium text-xs uppercase tracking-wider bg-emerald-50 px-2 py-1 rounded border border-emerald-200">Approve</button>
-                      <button onClick={() => updateStatus(res.id, 'CANCELLED')} className="text-rose-600 hover:text-rose-800 font-medium text-xs uppercase tracking-wider bg-rose-50 px-2 py-1 rounded border border-rose-200">Reject</button>
-                    </>
-                  )}
-                  {res.status === 'APPROVED' && (
-                    <>
-                      <button onClick={() => updateStatus(res.id, 'COMPLETED')} className="text-blue-600 hover:text-blue-800 font-medium text-xs uppercase tracking-wider bg-blue-50 px-2 py-1 rounded border border-blue-200">Complete</button>
-                      <button onClick={() => updateStatus(res.id, 'CANCELLED')} className="text-rose-600 hover:text-rose-800 font-medium text-xs uppercase tracking-wider bg-rose-50 px-2 py-1 rounded border border-rose-200">Cancel</button>
-                    </>
-                  )}
-                  {(res.status === 'COMPLETED' || res.status === 'EXPIRED' || res.status === 'CANCELLED') && (
-                    <span className="text-slate-400 text-xs italic">No actions</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Card className="rounded-2xl border-border/40 shadow-sm">
+        <CardHeader className="bg-slate-50/50 border-b">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Clock className="w-5 h-5 text-primary" /> Active Reservations
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader className="bg-slate-50/30">
+              <TableRow>
+                <TableHead>Reservation Date</TableHead>
+                <TableHead>Customer</TableHead>
+                <TableHead>Product</TableHead>
+                <TableHead className="text-right">Qty</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow><TableCell colSpan={5} className="h-32 text-center animate-pulse">Loading logs...</TableCell></TableRow>
+              ) : (
+                /* Removed ': any' from the line below to clear the lint error */
+                reservations?.map((res) => (
+                  <TableRow key={res.id} className="hover:bg-slate-50/50 transition-colors">
+                    <TableCell>
+                      <div className="flex items-center gap-2 text-slate-500 text-xs">
+                        <Calendar className="w-3 h-3" />
+                        {new Date(res.created_at).toLocaleString()}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <User className="w-4 h-4 text-slate-400" />
+                        <span className="font-medium text-slate-900">{res.user_email}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Package className="w-4 h-4 text-slate-400" />
+                        <span className="font-medium">{res.product_name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right font-mono font-bold text-orange-600">
+                      {res.quantity}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="uppercase text-[10px] bg-orange-50 text-orange-700 border-orange-200">
+                        {res.status}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }
