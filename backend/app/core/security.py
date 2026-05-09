@@ -3,8 +3,13 @@ from typing import Any
 
 import bcrypt
 from jose import jwt
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 
 from app.core.config import settings
+
+
+limiter = Limiter(key_func=get_remote_address)
 
 
 def hash_password(password: str) -> str:
