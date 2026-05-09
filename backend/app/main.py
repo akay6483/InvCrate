@@ -1,18 +1,31 @@
+import os
+
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api import auth, categories, enquiries, products, reservations, shop_settings
+from app.api import (
+    admin_categories,
+    admin_products,
+    auth,
+    categories,
+    enquiries,
+    products,
+    reservations,
+    shop_settings,
+)
 from app.core.config import settings
 from app.core.security import limiter
 from app.db.session import get_db
 
 
 app = FastAPI(title="InvCrate API")
+os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
@@ -31,6 +44,9 @@ app.include_router(categories.router)
 app.include_router(shop_settings.router)
 app.include_router(reservations.router)
 app.include_router(enquiries.router)
+app.include_router(admin_products.router)
+app.include_router(admin_categories.router)
+app.mount("/static/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
 
 
 @app.get("/api/v1/health")
