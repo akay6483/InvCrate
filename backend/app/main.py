@@ -15,6 +15,7 @@ from app.api import (
     auth,
     categories,
     enquiries,
+    inventory,
     products,
     reservations,
     shop_settings,
@@ -44,6 +45,7 @@ app.include_router(categories.router)
 app.include_router(shop_settings.router)
 app.include_router(reservations.router)
 app.include_router(enquiries.router)
+app.include_router(inventory.router)
 app.include_router(admin_products.router)
 app.include_router(admin_categories.router)
 app.mount("/static/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")

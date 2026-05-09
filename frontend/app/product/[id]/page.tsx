@@ -6,6 +6,18 @@ import { useCreateReservation } from "@/hooks/useReservations";
 import { useMyProductEnquiries, useSubmitEnquiry } from "@/hooks/useEnquiries";
 import { useAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent } from "@/components/ui/card";
+import { 
+  Minus, 
+  Plus, 
+  MessageSquare, 
+  ShieldCheck, 
+  ShoppingCart,
+  Package 
+} from "lucide-react";
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
   const router = useRouter();
@@ -20,15 +32,22 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [enquiryMsg, setEnquiryMsg] = useState("");
   const [enquiryToast, setEnquiryToast] = useState("");
+  const [qtyToReserve, setQtyToReserve] = useState(1);
 
   const handleReserve = async () => {
     if (!isLoggedIn) {
       router.push('/login');
       return;
     }
+
+    if (!product) return;
+
     setErrorMsg(null);
     try {
-      await reserveMutation.mutateAsync({ product_id: product?.id || '', quantity: 1 });
+      await reserveMutation.mutateAsync({ 
+        product_id: product.id, 
+        quantity: qtyToReserve 
+      });
       router.push('/account');
     } catch (err) {
       if (err instanceof Error) setErrorMsg(err.message);
@@ -47,103 +66,160 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
     }
   };
 
-  if (isLoading) return <div className="animate-pulse h-96 bg-slate-200 rounded-xl max-w-4xl mx-auto"></div>;
-  if (!product) return <div className="text-center py-12">Product not found.</div>;
+  if (isLoading) return <div className="animate-pulse h-96 bg-muted rounded-2xl max-w-5xl mx-auto" />;
+  if (!product) return <div className="text-center py-20 text-muted-foreground">Product not found.</div>;
 
   return (
-    <div className="max-w-4xl mx-auto bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-      
-      <div className="flex flex-col md:flex-row gap-8">
-        <div className="w-full md:w-1/2 h-80 bg-slate-100 rounded-lg flex items-center justify-center border border-slate-200">
-          <span className="text-slate-400 text-4xl">📦</span>
+    <div className="max-w-5xl mx-auto space-y-16 pb-20">
+      <div className="grid md:grid-cols-2 gap-12 bg-card text-card-foreground p-8 rounded-3xl border border-border shadow-sm">
+        <div className="aspect-square bg-muted/50 rounded-2xl flex items-center justify-center border border-border group overflow-hidden">
+          <Package className="w-24 h-24 text-muted group-hover:scale-110 transition-transform duration-300" />
         </div>
         
-        <div className="w-full md:w-1/2 space-y-6">
-          <div>
-            <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">{product.category_name}</span>
-            <h1 className="text-3xl font-bold text-slate-900 mt-1">{product.name}</h1>
-            <p className="text-slate-500 text-sm mt-1">SKU: {product.sku}</p>
+        <div className="flex flex-col justify-between py-2 space-y-8">
+          <div className="space-y-6">
+            <div className="space-y-3">
+              <Badge variant="outline" className="uppercase tracking-widest text-[10px] font-bold py-1 px-3 border-primary/20 text-primary">
+                {product.category_name}
+              </Badge>
+              <h1 className="text-4xl font-extrabold tracking-tight text-foreground leading-[1.1]">{product.name}</h1>
+              <p className="text-xs font-mono text-muted-foreground bg-muted inline-block px-2 py-1 rounded">SKU: {product.sku}</p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-baseline gap-2">
+                <span className="text-4xl font-bold text-foreground">${product.price}</span>
+                <span className="text-sm text-muted-foreground line-through decoration-muted-foreground/30">$ {Math.round(product.price * 1.2)}</span>
+              </div>
+              
+              <p className="text-muted-foreground leading-relaxed text-lg max-w-md">
+                {product.description || "High-performance electronics engineered for precision and reliability."}
+              </p>
+
+              <div className="flex items-center gap-2">
+                {product.availability === 'in_stock' && (
+                  <Badge className="bg-primary text-primary-foreground hover:bg-primary/90">In Stock</Badge>
+                )}
+                {product.availability === 'low_stock' && (
+                  <Badge variant="outline" className="text-orange-600 border-orange-200 bg-orange-50">
+                    Only {product.available_qty} units left
+                  </Badge>
+                )}
+                {product.availability === 'out_of_stock' && (
+                  <Badge variant="destructive">Out of Stock</Badge>
+                )}
+              </div>
+            </div>
           </div>
 
-          <p className="text-2xl font-bold text-slate-900">${product.price}</p>
-          <p className="text-slate-600">{product.description || "No description available."}</p>
+          <div className="space-y-6 pt-8 border-t border-border">
+            {role !== 'admin' && (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between bg-muted/30 p-4 rounded-2xl border border-border">
+                  <span className="text-sm font-bold text-foreground">Select Quantity</span>
+                  <div className="flex items-center gap-3 bg-card p-1 rounded-xl border border-border shadow-sm">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-9 w-9 rounded-lg" 
+                      onClick={() => setQtyToReserve(Math.max(1, qtyToReserve - 1))}
+                      disabled={qtyToReserve <= 1}
+                    >
+                      <Minus className="h-4 h-4" />
+                    </Button>
+                    <span className="w-8 text-center font-bold text-foreground">{qtyToReserve}</span>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-9 w-9 rounded-lg" 
+                      onClick={() => setQtyToReserve(Math.min(product.available_qty, qtyToReserve + 1))}
+                      disabled={qtyToReserve >= product.available_qty || product.availability === 'out_of_stock'}
+                    >
+                      <Plus className="h-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
 
-          <div className="inline-block">
-            {product.availability === 'in_stock' && <span className="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-sm font-medium">In Stock</span>}
-            {product.availability === 'low_stock' && <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-sm font-medium">Hurry! Only {product.available_qty} left</span>}
-            {product.availability === 'out_of_stock' && <span className="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">Out of Stock</span>}
+                {errorMsg && <p className="text-sm text-destructive bg-destructive/10 p-3 rounded-xl border border-destructive/20">{errorMsg}</p>}
+
+                <Button
+                  onClick={handleReserve}
+                  disabled={product.availability === 'out_of_stock' || reserveMutation.isPending}
+                  className="w-full h-14 text-lg font-bold rounded-2xl shadow-lg transition-all active:scale-[0.98] bg-primary text-primary-foreground"
+                  size="lg"
+                >
+                  <ShoppingCart className="w-5 h-5 mr-3" />
+                  {reserveMutation.isPending ? "Processing..." : !isLoggedIn ? "Login to Reserve" : product.availability === 'out_of_stock' ? "Currently Unavailable" : "Reserve Now"}
+                </Button>
+              </div>
+            )}
+            
+            <div className="flex items-center justify-center gap-6 text-[10px] text-muted-foreground font-black uppercase tracking-widest">
+              <div className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-primary" /> Secure Transaction</div>
+            </div>
           </div>
-
-          {errorMsg && <div className="p-3 bg-red-50 text-red-700 text-sm rounded-md border border-red-200">{errorMsg}</div>}
-
-          {role !== 'admin' && (
-            <button
-              onClick={handleReserve}
-              disabled={product.availability === 'out_of_stock' || reserveMutation.isPending}
-              className="w-full py-3 px-4 rounded-md font-medium transition-colors text-white disabled:opacity-50 disabled:cursor-not-allowed bg-emerald-600 hover:bg-emerald-700"
-            >
-              {reserveMutation.isPending ? "Processing..." : !isLoggedIn ? "Login to Reserve" : product.availability === 'out_of_stock' ? "Unavailable" : "Reserve Item"}
-            </button>
-          )}
         </div>
       </div>
 
-      <div className="mt-12 pt-8 border-t border-slate-200">
-        <h2 className="text-xl font-bold text-slate-900 mb-4">Product Enquiries</h2>
-        
-        {isLoggedIn && role !== 'admin' ? (
-          myEnquiries && myEnquiries.length > 0 ? (
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-slate-600">Your Previous Enquiries</h3>
-              {myEnquiries.map(enq => (
-                <div key={enq.id} className="p-4 rounded-md border border-slate-200 bg-slate-50">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className={`text-xs px-2 py-0.5 rounded-full uppercase font-bold ${enq.status === 'unread' ? 'bg-slate-200 text-slate-700' : enq.status === 'read' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}`}>
-                      {enq.status}
-                    </span>
-                    <span className="text-xs text-slate-500">{new Date(enq.created_at).toLocaleDateString()}</span>
-                  </div>
-                  <p className="text-slate-800 text-sm whitespace-pre-wrap">{enq.message}</p>
-                  {enq.admin_reply && (
-                    <div className="mt-3 p-3 bg-white border border-emerald-100 rounded text-sm text-slate-700">
-                      <span className="font-semibold text-emerald-700 block mb-1">Admin Reply:</span>
-                      <p className="whitespace-pre-wrap">{enq.admin_reply}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <form onSubmit={handleEnquirySubmit} className="space-y-4 max-w-2xl">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Have a question?</label>
-                <textarea 
+      <div className="grid md:grid-cols-5 gap-16 border-t border-border pt-16">
+        <div className="md:col-span-2 space-y-4">
+          <h2 className="text-3xl font-extrabold tracking-tight text-foreground">Questions & Support</h2>
+          <p className="text-muted-foreground leading-relaxed">
+            Need more technical specs or availability info? Submit an enquiry and our team will get back to you within 24 hours.
+          </p>
+        </div>
+
+        <div className="md:col-span-3 space-y-10">
+          {isLoggedIn && role !== 'admin' ? (
+            <div className="space-y-10">
+              <form onSubmit={handleEnquirySubmit} className="space-y-4 bg-muted/20 p-8 rounded-3xl border-2 border-dashed border-border/60">
+                <Textarea 
                   value={enquiryMsg}
                   onChange={(e) => setEnquiryMsg(e.target.value)}
-                  className="w-full px-4 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 min-h-[100px] focus:outline-none"
-                  placeholder="Ask about warranty, compatibility, etc."
-                  maxLength={2000}
+                  className="bg-card rounded-2xl min-h-[140px] border-border focus-visible:ring-primary"
+                  placeholder="Ask about warranty, compatibility, or bulk pricing..."
                 />
-                <div className="flex justify-between text-xs text-slate-500 mt-1">
-                  <span>Min 10 characters</span>
-                  <span>{enquiryMsg.length}/2000</span>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase">{enquiryMsg.length} / 2000 chars</span>
+                  <Button type="submit" disabled={enquiryMsg.trim().length < 10 || submitEnquiry.isPending}>
+                    {submitEnquiry.isPending ? 'Sending...' : 'Post Enquiry'}
+                  </Button>
                 </div>
-              </div>
-              {enquiryToast && <p className={`text-sm ${enquiryToast.includes('success') ? 'text-emerald-600' : 'text-red-600'}`}>{enquiryToast}</p>}
-              <button 
-                type="submit" 
-                disabled={enquiryMsg.trim().length < 10 || submitEnquiry.isPending}
-                className="bg-slate-900 text-white px-4 py-2 rounded-md hover:bg-slate-800 disabled:opacity-50"
-              >
-                {submitEnquiry.isPending ? 'Submitting...' : 'Submit Enquiry'}
-              </button>
-            </form>
-          )
-        ) : !isLoggedIn ? (
-          <p className="text-slate-600 text-sm">Please <button onClick={() => router.push('/login')} className="text-emerald-600 hover:underline font-semibold">log in</button> to ask a question.</p>
-        ) : null}
-      </div>
+                {enquiryToast && <p className="text-sm text-primary font-bold">{enquiryToast}</p>}
+              </form>
 
+              {myEnquiries && myEnquiries.length > 0 && (
+                <div className="space-y-6 pt-6">
+                  <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                    <MessageSquare className="w-5 h-5 text-primary" /> Your Conversations
+                  </h3>
+                  {myEnquiries.map(enq => (
+                    <Card key={enq.id} className="rounded-2xl border-border/40 shadow-sm bg-card">
+                      <CardContent className="pt-6 space-y-4">
+                        <div className="flex justify-between items-center">
+                           <Badge variant="secondary" className="capitalize text-[10px] font-bold">{enq.status}</Badge>
+                           <span className="text-[10px] text-muted-foreground font-medium">{new Date(enq.created_at).toLocaleDateString()}</span>
+                        </div>
+                        <p className="text-foreground text-sm italic">&quot;{enq.message}&quot;</p>
+                        {enq.admin_reply && (
+                          <div className="p-5 bg-primary/5 rounded-2xl border border-primary/10">
+                            <span className="text-[10px] font-black text-primary uppercase tracking-wider block mb-2">Support Team Response</span>
+                            <p className="text-foreground text-sm leading-relaxed">{enq.admin_reply}</p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : !isLoggedIn ? (
+             <div className="text-center py-16 text-muted-foreground bg-muted/30 rounded-3xl border-2 border-dashed border-border">
+               Please <Button variant="link" className="p-0 h-auto font-bold text-primary" onClick={() => router.push('/login')}>log in</Button> to submit a technical enquiry.
+             </div>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

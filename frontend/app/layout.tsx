@@ -3,6 +3,10 @@ import { GeistSans } from 'geist/font/sans';
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Providers from "@/components/Provider";
+import { Figtree } from "next/font/google";
+import { cn } from "@/lib/utils";
+
+const figtree = Figtree({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata: Metadata = {
   title: "InvCrate | Electronics",
@@ -11,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={GeistSans.className}>
+    <html lang="en" className={cn(GeistSans.className, "font-sans", figtree.variable)}>
       <body className="bg-slate-50 min-h-screen text-slate-900 font-sans flex flex-col">
         <Providers>
           <Navbar />
