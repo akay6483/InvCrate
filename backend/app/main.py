@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api import (
     admin_categories,
     admin_products,
+    admin_reservations,
     auth,
     categories,
     enquiries,
@@ -48,6 +49,7 @@ app.include_router(enquiries.router)
 app.include_router(inventory.router)
 app.include_router(admin_products.router)
 app.include_router(admin_categories.router)
+app.include_router(admin_reservations.router)
 app.mount("/static/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
 
 

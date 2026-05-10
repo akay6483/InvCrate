@@ -36,6 +36,7 @@ class AvailabilityStatus(str, enum.Enum):
 class ReservationStatus(str, enum.Enum):
     pending = "pending"
     approved = "approved"
+    rejected = "rejected"
     cancelled = "cancelled"
     completed = "completed"
     expired = "expired"
