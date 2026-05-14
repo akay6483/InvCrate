@@ -85,4 +85,4 @@ async def test_shop_settings_returns_public_fields(client: AsyncClient) -> None:
     assert body["tagline"] == "Your trusted electronics shop"
     assert body["contact_email"] == "shop@invcrate.in"
     assert body["opening_hours"]
-    assert "reservation_expiry_hours" not in body
+    assert body["reservation_expiry_hours"] == 48

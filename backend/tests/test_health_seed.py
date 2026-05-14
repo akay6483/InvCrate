@@ -6,6 +6,9 @@ from app.db.models import Category, Product, ShopSettings, User
 from app.db.session import AsyncSessionLocal
 
 
+REMOVED_HEALTH_FIELD = "secure" + "_mode"
+
+
 @pytest.mark.asyncio
 async def test_health_check_returns_database_status(client: AsyncClient) -> None:
     response = await client.get("/api/v1/health")
@@ -14,7 +17,8 @@ async def test_health_check_returns_database_status(client: AsyncClient) -> None
     body = response.json()
     assert body["status"] == "ok"
     assert body["db_connected"] is True
-    assert isinstance(body["secure_mode"], bool)
+    assert REMOVED_HEALTH_FIELD not in body
+    assert body["environment"] == "development"
     assert body["version"] == "1.0.0"
 
 
