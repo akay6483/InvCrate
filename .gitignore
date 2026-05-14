@@ -36,6 +36,7 @@ frontend/.next/
 .codex/
 .geminisystem
 .gemini_cache_env
+GEMINI.md
 
 # AI/local assistant artifacts
 .codex
