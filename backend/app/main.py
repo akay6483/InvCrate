@@ -10,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import (
+    admin_dashboard,
     admin_categories,
     admin_products,
     admin_reservations,
@@ -19,7 +20,7 @@ from app.api import (
     inventory,
     products,
     reservations,
-    shop_settings,
+    settings as settings_router,
 )
 from app.core.config import settings
 from app.core.security import limiter
@@ -43,10 +44,11 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(products.router)
 app.include_router(categories.router)
-app.include_router(shop_settings.router)
+app.include_router(settings_router.router)
 app.include_router(reservations.router)
 app.include_router(enquiries.router)
 app.include_router(inventory.router)
+app.include_router(admin_dashboard.router)
 app.include_router(admin_products.router)
 app.include_router(admin_categories.router)
 app.include_router(admin_reservations.router)
@@ -64,6 +66,6 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict[str, bool | str]:
     return {
         "status": "ok",
         "db_connected": db_ok,
-        "secure_mode": settings.SECURE_MODE,
+        "environment": settings.ENVIRONMENT,
         "version": "1.0.0",
     }

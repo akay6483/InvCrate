@@ -267,4 +267,4 @@ class ShopSettings(TimestampMixin, Base):
     maps_url: Mapped[str | None] = mapped_column(String(500))
     about: Mapped[str | None] = mapped_column(Text)
     logo_path: Mapped[str | None] = mapped_column(String(500))
-    reservation_expiry_hours: Mapped[int] = mapped_column(nullable=False, default=24)
+    reservation_expiry_hours: Mapped[int] = mapped_column(nullable=False, default=48)
