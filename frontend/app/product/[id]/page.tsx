@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useProductDetail } from "@/hooks/useApi";
+import type { AvailabilityStatus } from "@/hooks/useApi";
 import { useCreateReservation } from "@/hooks/useReservations";
 import { useMyProductEnquiries, useSubmitEnquiry } from "@/hooks/useEnquiries";
 import { useAuth } from "@/lib/auth";
@@ -14,6 +15,34 @@ import {
   ShoppingCart,
   Package 
 } from "lucide-react";
+
+type AvailabilityStyle = CSSProperties & {
+  "--availability-bg": string;
+  "--availability-fg": string;
+  "--availability-border": string;
+  "--availability-dot": string;
+};
+
+const availabilityStyles: Record<AvailabilityStatus, AvailabilityStyle> = {
+  in_stock: {
+    "--availability-bg": "142 72% 94%",
+    "--availability-fg": "142 76% 24%",
+    "--availability-border": "142 45% 78%",
+    "--availability-dot": "142 72% 36%",
+  },
+  low_stock: {
+    "--availability-bg": "45 96% 92%",
+    "--availability-fg": "32 95% 28%",
+    "--availability-border": "43 74% 70%",
+    "--availability-dot": "38 92% 45%",
+  },
+  out_of_stock: {
+    "--availability-bg": "0 86% 95%",
+    "--availability-fg": "0 72% 35%",
+    "--availability-border": "0 72% 78%",
+    "--availability-dot": "0 72% 51%",
+  },
+};
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
   const router = useRouter();
@@ -62,47 +91,60 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
     }
   };
 
-  if (isLoading) return <div className="animate-pulse h-96 bg-muted rounded-2xl max-w-5xl mx-auto" />;
+  if (isLoading) return <div className="mx-auto h-96 max-w-5xl animate-pulse rounded-none border border-border bg-card" />;
   if (!product) return <div className="text-center py-20 text-muted-foreground font-bold uppercase tracking-widest text-xs">Product not found.</div>;
 
   return (
     <div className="max-w-5xl mx-auto space-y-16 pb-20">
-      <div className="grid md:grid-cols-2 gap-12 bg-card text-card-foreground p-8 rounded-3xl border border-border shadow-sm">
-        <div className="aspect-square bg-muted/50 rounded-2xl flex items-center justify-center border border-border group overflow-hidden shadow-inner">
-          <Package className="w-24 h-24 text-muted group-hover:scale-110 transition-transform duration-300" />
+      <div className="grid gap-8 rounded-none border border-border bg-card p-6 text-card-foreground shadow-sm md:grid-cols-2 md:p-8">
+        <div className="group flex aspect-square items-center justify-center overflow-hidden rounded-none border border-border bg-muted">
+          <Package className="h-24 w-24 text-muted-foreground transition-transform duration-300 group-hover:scale-105" strokeWidth={1.5} />
         </div>
         
         <div className="flex flex-col justify-between py-2 space-y-8">
           <div className="space-y-6">
             <div className="space-y-3">
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border border-primary/20 text-primary bg-primary/5">
+              <span className="inline-flex items-center rounded-none border border-border bg-muted px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
                 {product.category_name}
               </span>
-              <h1 className="text-4xl font-extrabold tracking-tight text-foreground leading-[1.1]">{product.name}</h1>
-              <p className="text-[10px] font-mono text-muted-foreground bg-muted inline-block px-2 py-1 rounded-md font-bold">SKU: {product.sku}</p>
+              <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">{product.name}</h1>
+              <p className="inline-block rounded-none bg-muted px-2 py-1 font-mono text-xs font-bold text-muted-foreground">SKU: {product.sku}</p>
             </div>
 
             <div className="space-y-4">
               <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-black text-foreground">${product.price}</span>
-                <span className="text-sm text-muted-foreground line-through decoration-muted-foreground/30 font-medium">$ {Math.round(product.price * 1.2)}</span>
+                <span className="font-mono text-3xl font-black text-foreground md:text-4xl">₹{Number(product.price).toLocaleString('en-IN')}</span>
+                <span className="font-mono text-sm font-medium text-muted-foreground line-through decoration-muted-foreground/30">₹{Number(Math.round(product.price * 1.2)).toLocaleString('en-IN')}</span>
               </div>
               
-              <p className="text-muted-foreground leading-relaxed text-lg max-w-md font-medium">
+              <p className="max-w-md text-sm font-medium leading-relaxed text-muted-foreground md:text-base">
                 {product.description || "High-performance electronics engineered for precision and reliability."}
               </p>
 
               <div className="flex items-center gap-2 pt-2">
                 {product.availability === 'in_stock' && (
-                  <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-primary text-primary-foreground shadow-sm">In Stock</span>
+                  <span
+                    style={availabilityStyles.in_stock}
+                    className="inline-flex items-center gap-1.5 rounded-none border px-2 py-1 text-xs font-medium uppercase tracking-wide [background:hsl(var(--availability-bg))] [border-color:hsl(var(--availability-border))] [color:hsl(var(--availability-fg))]"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-none [background:hsl(var(--availability-dot))]" /> In Stock
+                  </span>
                 )}
                 {product.availability === 'low_stock' && (
-                  <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-orange-50 text-orange-600 border border-orange-200">
-                    Only {product.available_qty} units left
+                  <span
+                    style={availabilityStyles.low_stock}
+                    className="inline-flex items-center gap-1.5 rounded-none border px-2 py-1 text-xs font-medium uppercase tracking-wide [background:hsl(var(--availability-bg))] [border-color:hsl(var(--availability-border))] [color:hsl(var(--availability-fg))]"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-none [background:hsl(var(--availability-dot))]" /> Low Stock — Only {product.available_qty} left!
                   </span>
                 )}
                 {product.availability === 'out_of_stock' && (
-                  <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-destructive text-destructive-foreground">Out of Stock</span>
+                  <span
+                    style={availabilityStyles.out_of_stock}
+                    className="inline-flex items-center gap-1.5 rounded-none border px-2 py-1 text-xs font-medium uppercase tracking-wide [background:hsl(var(--availability-bg))] [border-color:hsl(var(--availability-border))] [color:hsl(var(--availability-fg))]"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-none [background:hsl(var(--availability-dot))]" /> Out of Stock
+                  </span>
                 )}
               </div>
             </div>
@@ -111,42 +153,42 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
           <div className="space-y-6 pt-8 border-t border-border">
             {role !== 'admin' && (
               <div className="space-y-6">
-                <div className="flex items-center justify-between bg-muted/30 p-4 rounded-2xl border border-border shadow-inner">
-                  <span className="text-xs font-bold text-foreground uppercase tracking-widest">Select Quantity</span>
-                  <div className="flex items-center gap-3 bg-card p-1 rounded-xl border border-border shadow-sm">
-                    <button 
-                      className="h-9 w-9 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-30" 
+                <div className="flex items-center justify-between rounded-none border border-border bg-muted/30 p-4">
+                  <span className="text-xs font-bold uppercase tracking-wide text-foreground">Select Quantity</span>
+                  <div className="flex items-center gap-3 rounded-none border border-border bg-card p-1 shadow-sm">
+                    <button
+                      className="flex h-9 w-9 items-center justify-center rounded-none text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
                       onClick={() => setQtyToReserve(Math.max(1, qtyToReserve - 1))}
                       disabled={qtyToReserve <= 1}
                     >
-                      <Minus className="h-4 w-4" />
+                      <Minus className="h-4 w-4" strokeWidth={1.5} />
                     </button>
-                    <span className="w-8 text-center font-black text-foreground">{qtyToReserve}</span>
-                    <button 
-                      className="h-9 w-9 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-30" 
+                    <span className="w-8 text-center font-mono font-black text-foreground">{qtyToReserve}</span>
+                    <button
+                      className="flex h-9 w-9 items-center justify-center rounded-none text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
                       onClick={() => setQtyToReserve(Math.min(product.available_qty, qtyToReserve + 1))}
                       disabled={qtyToReserve >= product.available_qty || product.availability === 'out_of_stock'}
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-4 w-4" strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
 
-                {errorMsg && <p className="text-sm text-destructive bg-destructive/10 p-4 rounded-xl border border-destructive/20 font-bold">{errorMsg}</p>}
+                {errorMsg && <p className="rounded-none border border-destructive/20 bg-destructive/10 p-4 text-sm font-bold text-destructive">{errorMsg}</p>}
 
                 <button
                   onClick={handleReserve}
                   disabled={product.availability === 'out_of_stock' || reserveMutation.isPending}
-                  className="w-full h-16 text-lg font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all active:scale-[0.98] bg-primary text-primary-foreground flex items-center justify-center gap-3 disabled:opacity-50 hover:opacity-95"
+                  className="flex h-14 w-full items-center justify-center gap-3 rounded-none border border-primary bg-primary text-sm font-black uppercase tracking-wide text-primary-foreground shadow-sm transition-colors hover:opacity-95 disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
                 >
-                  <ShoppingCart className="w-5 h-5" />
+                  <ShoppingCart className="h-5 w-5" strokeWidth={1.5} />
                   {reserveMutation.isPending ? "Processing..." : !isLoggedIn ? "Login to Reserve" : product.availability === 'out_of_stock' ? "Currently Unavailable" : "Reserve Now"}
                 </button>
               </div>
             )}
             
-            <div className="flex items-center justify-center gap-6 text-[10px] text-muted-foreground font-black uppercase tracking-widest opacity-60">
-              <div className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-primary" /> Secure Transaction</div>
+            <div className="flex items-center justify-center gap-6 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              <div className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" strokeWidth={1.5} /> Secure Transaction</div>
             </div>
           </div>
         </div>
@@ -154,7 +196,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
 
       <div className="grid md:grid-cols-5 gap-16 border-t border-border pt-16">
         <div className="md:col-span-2 space-y-4">
-          <h2 className="text-3xl font-extrabold tracking-tight text-foreground leading-tight">Questions & Support</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight text-foreground">Questions & Support</h2>
           <p className="text-muted-foreground leading-relaxed font-medium">
             Need more technical specs or availability info? Submit an enquiry and our team will get back to you within 24 hours.
           </p>
@@ -163,19 +205,19 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
         <div className="md:col-span-3 space-y-10">
           {isLoggedIn && role !== 'admin' ? (
             <div className="space-y-10">
-              <form onSubmit={handleEnquirySubmit} className="space-y-4 bg-muted/20 p-8 rounded-3xl border-2 border-dashed border-border/60">
+              <form onSubmit={handleEnquirySubmit} className="space-y-4 rounded-none border border-border bg-card p-6">
                 <textarea 
                   value={enquiryMsg}
                   onChange={(e) => setEnquiryMsg(e.target.value)}
-                  className="w-full bg-card rounded-2xl min-h-[140px] border border-border p-4 text-sm focus:ring-2 focus:ring-primary outline-none text-foreground font-medium"
+                  className="min-h-[140px] w-full rounded-none border border-border bg-background p-4 text-sm font-medium text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   placeholder="Ask about warranty, compatibility, or bulk pricing..."
                 />
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{enquiryMsg.length} / 2000 chars</span>
+                  <span className="font-mono text-xs font-bold uppercase tracking-wide text-muted-foreground">{enquiryMsg.length} / 2000 chars</span>
                   <button 
                     type="submit" 
                     disabled={enquiryMsg.trim().length < 10 || submitEnquiry.isPending}
-                    className="bg-primary text-primary-foreground px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:opacity-90 transition-opacity disabled:opacity-30 shadow-md"
+                    className="rounded-none border border-primary bg-primary px-3 py-2 text-xs font-black uppercase tracking-wide text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
                   >
                     {submitEnquiry.isPending ? 'Sending...' : 'Post Enquiry'}
                   </button>
@@ -186,18 +228,18 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
               {myEnquiries && myEnquiries.length > 0 && (
                 <div className="space-y-6 pt-6">
                   <h3 className="text-lg font-extrabold text-foreground flex items-center gap-2 uppercase tracking-tight">
-                    <MessageSquare className="w-5 h-5 text-primary" /> Your Conversations
+                    <MessageSquare className="h-5 w-5 text-primary" strokeWidth={1.5} /> Your Conversations
                   </h3>
                   {myEnquiries.map(enq => (
-                    <div key={enq.id} className="rounded-2xl border border-border shadow-sm bg-card p-6 space-y-4">
+                    <div key={enq.id} className="space-y-4 rounded-none border border-border bg-card p-5 shadow-sm">
                       <div className="flex justify-between items-center">
-                         <span className="px-2 py-0.5 rounded-[4px] bg-muted text-muted-foreground text-[10px] font-black uppercase border border-border">{enq.status}</span>
-                         <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">{new Date(enq.created_at).toLocaleDateString()}</span>
+                         <span className="rounded-none border border-border bg-muted px-2 py-1 text-xs font-black uppercase text-muted-foreground">{enq.status}</span>
+                         <span className="font-mono text-xs font-bold uppercase tracking-wide text-muted-foreground">{new Date(enq.created_at).toLocaleDateString()}</span>
                       </div>
                       <p className="text-foreground text-sm font-medium italic">&quot;{enq.message}&quot;</p>
                       {enq.admin_reply && (
-                        <div className="p-5 bg-primary/5 rounded-2xl border border-primary/10 shadow-inner">
-                          <span className="text-[10px] font-black text-primary uppercase tracking-widest block mb-2">Support Team Response</span>
+                        <div className="rounded-none border border-border bg-muted/40 p-4">
+                          <span className="mb-2 block text-xs font-black uppercase tracking-wide text-primary">Support Team Response</span>
                           <p className="text-foreground text-sm leading-relaxed font-medium">{enq.admin_reply}</p>
                         </div>
                       )}
@@ -207,7 +249,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
               )}
             </div>
           ) : !isLoggedIn ? (
-             <div className="text-center py-16 text-muted-foreground bg-muted/30 rounded-3xl border-2 border-dashed border-border font-bold uppercase tracking-widest text-xs px-8">
+             <div className="rounded-none border border-border bg-card px-8 py-16 text-center text-xs font-bold uppercase tracking-wide text-muted-foreground">
                Please <button className="text-primary hover:underline font-black" onClick={() => router.push('/login')}>log in</button> to submit a technical enquiry.
              </div>
           ) : null}

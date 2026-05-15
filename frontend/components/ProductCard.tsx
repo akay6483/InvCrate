@@ -1,47 +1,84 @@
 "use client";
 
 import Link from "next/link";
-import { ProductListItem } from "@/hooks/useApi";
+import type { CSSProperties } from "react";
+import type { AvailabilityStatus, ProductListItem } from "@/hooks/useApi";
+
+type AvailabilityStyle = CSSProperties & {
+  "--availability-bg": string;
+  "--availability-fg": string;
+  "--availability-border": string;
+  "--availability-dot": string;
+};
+
+const availabilityStyles: Record<AvailabilityStatus, AvailabilityStyle> = {
+  in_stock: {
+    "--availability-bg": "142 72% 94%",
+    "--availability-fg": "142 76% 24%",
+    "--availability-border": "142 45% 78%",
+    "--availability-dot": "142 72% 36%",
+  },
+  low_stock: {
+    "--availability-bg": "45 96% 92%",
+    "--availability-fg": "32 95% 28%",
+    "--availability-border": "43 74% 70%",
+    "--availability-dot": "38 92% 45%",
+  },
+  out_of_stock: {
+    "--availability-bg": "0 86% 95%",
+    "--availability-fg": "0 72% 35%",
+    "--availability-border": "0 72% 78%",
+    "--availability-dot": "0 72% 51%",
+  },
+};
 
 export default function ProductCard({ product }: { product: ProductListItem }) {
-  // Availability strategy
   const isOutOfStock = product.availability === 'out_of_stock';
   const isLowStock = product.availability === 'low_stock';
 
   return (
-    <Link href={`/product/${product.id}`} className="group flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-all">
-      <div className="aspect-square bg-slate-100 flex items-center justify-center relative overflow-hidden">
+    <Link href={`/product/${product.id}`} className="group flex flex-col overflow-hidden rounded-none border border-border bg-card shadow-sm transition-colors hover:border-primary/40">
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-muted">
         {product.image_url ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={product.image_url} alt={product.name} className="object-cover w-full h-full group-hover:scale-105 transition-transform" />
+            <img src={product.image_url} alt={product.name} className="h-full w-full object-cover transition-transform group-hover:scale-[1.02]" />
           </>
         ) : (
-          <span className="text-4xl text-slate-300">📦</span>
+          <span className="text-4xl text-muted-foreground">□</span>
         )}
       </div>
       
-      <div className="p-5 flex flex-col flex-grow">
-        <div className="flex justify-between items-start mb-2">
-          <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">{product.category_name || product.brand || 'General'}</span>
-          <span className="text-xs text-slate-400 font-mono">{product.sku}</span>
+      <div className="flex flex-grow flex-col p-4">
+        <div className="mb-2 flex items-start justify-between gap-3">
+          <span className="text-xs font-semibold uppercase tracking-wide text-primary">{product.category_name || product.brand || 'General'}</span>
+          <span className="font-mono text-xs text-muted-foreground">{product.sku}</span>
         </div>
         
-        <h3 className="font-bold text-slate-900 text-lg mb-1">{product.name}</h3>
-        <p className="text-xl font-bold text-slate-900 mt-auto pt-4">₹{Number(product.price).toLocaleString('en-IN')}</p>
+        <h3 className="mb-1 text-sm font-bold text-foreground">{product.name}</h3>
+        <p className="mt-auto pt-4 text-right font-mono text-lg font-bold text-foreground">₹{Number(product.price).toLocaleString('en-IN')}</p>
         
-        <div className="mt-4 pt-4 border-t border-slate-100">
+        <div className="mt-4 border-t border-border pt-3">
           {isOutOfStock ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-red-700 bg-red-50 px-2.5 py-1 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span> Out of Stock
+            <span
+              style={availabilityStyles.out_of_stock}
+              className="inline-flex items-center gap-1.5 rounded-none border px-2 py-1 text-xs font-medium [background:hsl(var(--availability-bg))] [border-color:hsl(var(--availability-border))] [color:hsl(var(--availability-fg))]"
+            >
+              <span className="h-1.5 w-1.5 rounded-none [background:hsl(var(--availability-dot))]"></span> Out of Stock
             </span>
           ) : isLowStock ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Low Stock — Only {product.available_qty} left!
+            <span
+              style={availabilityStyles.low_stock}
+              className="inline-flex items-center gap-1.5 rounded-none border px-2 py-1 text-xs font-medium [background:hsl(var(--availability-bg))] [border-color:hsl(var(--availability-border))] [color:hsl(var(--availability-fg))]"
+            >
+              <span className="h-1.5 w-1.5 rounded-none [background:hsl(var(--availability-dot))]"></span> Low Stock — Only {product.available_qty} left!
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> In Stock
+            <span
+              style={availabilityStyles.in_stock}
+              className="inline-flex items-center gap-1.5 rounded-none border px-2 py-1 text-xs font-medium [background:hsl(var(--availability-bg))] [border-color:hsl(var(--availability-border))] [color:hsl(var(--availability-fg))]"
+            >
+              <span className="h-1.5 w-1.5 rounded-none [background:hsl(var(--availability-dot))]"></span> In Stock
             </span>
           )}
         </div>
