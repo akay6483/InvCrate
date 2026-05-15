@@ -3,6 +3,13 @@
 import { useState } from "react";
 import { useAdminEnquiries, useAdminUpdateEnquiry, EnquiryStatus } from "@/hooks/useEnquiries";
 
+const inputClass = "h-9 rounded-none border border-border bg-card px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-primary";
+const statusBadgeClass = (status: EnquiryStatus) => {
+  if (status === "unread") return "bg-gray-100 text-gray-700";
+  if (status === "read") return "bg-blue-100 text-blue-800";
+  return "bg-green-100 text-green-800";
+};
+
 export default function AdminEnquiriesPage() {
   const [filter, setFilter] = useState<EnquiryStatus | ''>('');
   const { data: enquiries, isLoading } = useAdminEnquiries(filter);
@@ -40,13 +47,17 @@ export default function AdminEnquiriesPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-8 space-y-8">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-slate-900">Enquiries Management</h1>
+    <div className="max-w-7xl mx-auto space-y-6">
+      <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Admin</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground">Enquiries</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Review customer questions and send admin replies.</p>
+        </div>
         <select 
           value={filter} 
           onChange={(e) => setFilter(e.target.value as EnquiryStatus | '')}
-          className="border border-slate-300 rounded-md px-3 py-1.5 text-sm focus:ring-emerald-500 focus:outline-none"
+          className={inputClass}
         >
           <option value="">All Statuses</option>
           <option value="unread">Unread</option>
@@ -55,60 +66,61 @@ export default function AdminEnquiriesPage() {
         </select>
       </div>
 
-      {errorToast && <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-md text-sm">{errorToast}</div>}
+      {errorToast && <div className="rounded-none border border-destructive/20 bg-destructive/10 p-3 text-sm font-bold text-destructive">{errorToast}</div>}
 
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div className="bg-card rounded-none shadow-sm border border-border overflow-hidden">
         {isLoading ? (
-          <div className="p-8 text-center text-slate-500 animate-pulse">Loading enquiries...</div>
+          <div className="p-8 text-center text-muted-foreground animate-pulse">Loading enquiries...</div>
         ) : !enquiries || enquiries.length === 0 ? (
-          <div className="p-8 text-center text-slate-500">No enquiries found.</div>
+          <div className="p-8 text-center text-muted-foreground">No enquiries found.</div>
         ) : (
           <table className="w-full text-left border-collapse text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <thead className="bg-muted/50 border-b border-border">
               <tr>
-                <th className="p-4 font-medium">Customer</th>
-                <th className="p-4 font-medium">Product</th>
-                <th className="p-4 font-medium">Message</th>
-                <th className="p-4 font-medium">Status</th>
-                <th className="p-4 font-medium">Actions</th>
+                <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Customer</th>
+                <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Product</th>
+                <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Message</th>
+                <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Status</th>
+                <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-border">
               {enquiries.map((enq) => (
-                <tr key={enq.id} className="hover:bg-slate-50 align-top">
-                  <td className="p-4">
-                    <p className="font-semibold text-slate-900">{enq.user.full_name}</p>
-                    <p className="text-xs text-slate-500">{enq.user.email}</p>
+                <tr key={enq.id} className="hover:bg-muted/50 align-top">
+                  <td className="px-3 py-2">
+                    <p className="font-semibold text-foreground">{enq.user.full_name}</p>
+                    <p className="text-xs text-muted-foreground">{enq.user.email}</p>
                   </td>
-                  <td className="p-4 font-medium text-slate-700">{enq.product.name}</td>
-                  <td className="p-4 max-w-xs">
-                    <p className="text-slate-800 whitespace-pre-wrap">{enq.message}</p>
-                    <span className="text-xs text-slate-400 block mt-2">{new Date(enq.created_at).toLocaleString()}</span>
+                  <td className="px-3 py-2 font-medium text-foreground">{enq.product.name}</td>
+                  <td className="px-3 py-2 max-w-sm">
+                    <p className="whitespace-pre-wrap text-foreground">{enq.message}</p>
+                    <span className="text-xs text-muted-foreground block mt-2">{new Date(enq.created_at).toLocaleString()}</span>
                     
                     {enq.admin_reply && (
-                      <div className="mt-3 p-2 bg-emerald-50 rounded text-emerald-800 border border-emerald-100">
+                      <div className="mt-3 p-2 bg-muted/60 rounded-none text-foreground border border-border">
                         <span className="font-bold text-xs uppercase block mb-1">Reply:</span>
                         <p className="whitespace-pre-wrap">{enq.admin_reply}</p>
+                        {enq.replied_at && <span className="mt-2 block text-xs text-muted-foreground">{new Date(enq.replied_at).toLocaleString()}</span>}
                       </div>
                     )}
                   </td>
-                  <td className="p-4">
+                  <td className="px-3 py-2">
                     <select
                       value={enq.status}
                       onChange={(e) => handleStatusChange(enq.id, enq.status, e.target.value as EnquiryStatus)}
                       disabled={enq.status === 'replied' || updateMutation.isPending}
-                      className={`text-xs font-bold rounded-full px-2 py-1 border-0 focus:ring-0 cursor-pointer ${enq.status === 'unread' ? 'bg-slate-200 text-slate-700' : enq.status === 'read' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'} disabled:opacity-75`}
+                      className={`h-8 rounded-none border-0 px-2 text-xs font-medium uppercase focus:ring-0 cursor-pointer disabled:opacity-75 ${statusBadgeClass(enq.status)}`}
                     >
                       <option value="unread" disabled>UNREAD</option>
                       <option value="read" disabled={enq.status === 'replied'}>READ</option>
                       <option value="replied" disabled>REPLIED</option>
                     </select>
                   </td>
-                  <td className="p-4">
+                  <td className="px-3 py-2">
                     {enq.status !== 'replied' && replyingTo !== enq.id && (
                       <button 
                         onClick={() => { setReplyingTo(enq.id); setReplyText(enq.admin_reply || ""); }}
-                        className="text-emerald-600 hover:text-emerald-800 font-medium text-sm"
+                        className="h-8 rounded-none bg-primary px-3 text-xs font-bold text-primary-foreground hover:opacity-90"
                       >
                         Reply
                       </button>
@@ -118,7 +130,7 @@ export default function AdminEnquiriesPage() {
                         <textarea
                           value={replyText}
                           onChange={(e) => setReplyText(e.target.value)}
-                          className="w-full text-sm border border-slate-300 rounded p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                          className="w-full rounded-none border border-border bg-background p-2 text-sm text-foreground outline-none focus:ring-1 focus:ring-primary"
                           rows={3}
                           placeholder="Type response..."
                         />
@@ -126,13 +138,13 @@ export default function AdminEnquiriesPage() {
                           <button 
                             onClick={() => handleReplySubmit(enq.id)}
                             disabled={!replyText.trim() || updateMutation.isPending}
-                            className="bg-emerald-600 text-white px-3 py-1 rounded text-xs font-medium hover:bg-emerald-700 disabled:opacity-50"
+                            className="h-8 rounded-none bg-primary px-3 text-xs font-bold text-primary-foreground hover:opacity-90 disabled:opacity-50"
                           >
                             Send
                           </button>
                           <button 
                             onClick={() => setReplyingTo(null)}
-                            className="bg-slate-200 text-slate-700 px-3 py-1 rounded text-xs font-medium hover:bg-slate-300"
+                            className="h-8 rounded-none border border-border bg-muted px-3 text-xs font-bold text-foreground hover:bg-border"
                           >
                             Cancel
                           </button>
