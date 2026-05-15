@@ -27,8 +27,8 @@ export const useAdminReservations = (statusFilter?: string) => {
     queryKey: ["admin", "reservations", statusFilter],
     queryFn: async () => {
       const url = statusFilter && statusFilter !== 'all' 
-        ? `/api/v1/admin/reservations?status=${statusFilter}` 
-        : "/api/v1/admin/reservations";
+        ? `/api/admin/reservations?status=${statusFilter}` 
+        : "/api/admin/reservations";
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to fetch reservations");
       return res.json();
@@ -40,7 +40,7 @@ export const useReservationAction = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, action }: { id: string, action: string }) => {
-      const res = await fetch(`/api/v1/admin/reservations/${id}/${action}`, { method: "POST" });
+      const res = await fetch(`/api/admin/reservations/${id}/${action}`, { method: "POST" });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.detail || `Failed to ${action} reservation`);
