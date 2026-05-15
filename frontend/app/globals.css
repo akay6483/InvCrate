@@ -16,35 +16,37 @@
     */
 
     /* Core canvas */
-    --background: oklch(0.98 0.01 250);
-    --foreground: oklch(0.15 0.03 250);
+    --background: 196 33% 97%;
+    --foreground: 205 45% 12%;
 
     /* Surfaces */
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.15 0.03 250);
+    --card: 0 0% 100%;
+    --card-foreground: 205 45% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 205 45% 12%;
 
     /* Brand */
-    --primary: oklch(0.45 0.15 250);
-    --primary-foreground: oklch(0.98 0 0);
+    --primary: 188 84% 32%;
+    --primary-foreground: 0 0% 100%;
 
     /* Supporting UI */
-    --secondary: oklch(0.95 0.02 250);
-    --secondary-foreground: oklch(0.15 0.03 250);
+    --secondary: 192 36% 92%;
+    --secondary-foreground: 205 45% 12%;
 
-    --muted: oklch(0.95 0.02 250);
-    --muted-foreground: oklch(0.55 0.03 250);
+    --muted: 193 26% 92%;
+    --muted-foreground: 202 18% 41%;
 
-    --accent: oklch(0.93 0.03 250);
-    --accent-foreground: oklch(0.15 0.03 250);
+    --accent: 174 41% 90%;
+    --accent-foreground: 205 45% 12%;
 
     /* Feedback */
-    --destructive: oklch(0.55 0.2 25);
-    --destructive-foreground: oklch(0.98 0 0);
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
 
     /* Controls */
-    --border: oklch(0.90 0.02 250);
-    --input: oklch(0.90 0.02 250);
-    --ring: oklch(0.45 0.15 250);
+    --border: 195 26% 84%;
+    --input: 195 26% 84%;
+    --ring: 188 84% 32%;
 
     /* Sharp UI policy */
     --radius: 0px;
@@ -52,7 +54,6 @@
 
   * {
     @apply border-border;
-    outline-color: color-mix(in oklch, var(--ring), transparent 50%);
   }
 
   html {
@@ -77,6 +78,6 @@
   }
 
   dialog::backdrop {
-    background: oklch(0.15 0.03 250 / 45%);
+    background: hsl(var(--foreground) / 45%);
   }
 }

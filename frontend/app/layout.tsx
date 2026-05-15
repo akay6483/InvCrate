@@ -16,10 +16,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={cn(GeistSans.className, "font-sans", figtree.variable)}>
-      <body className="bg-slate-50 min-h-screen text-slate-900 font-sans flex flex-col">
+      <body className="min-h-screen bg-background text-foreground font-sans flex flex-col">
         <Providers>
           <Navbar />
-          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
             {children}
           </main>
         </Providers>
