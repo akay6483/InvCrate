@@ -82,7 +82,6 @@ export default function AdminEnquiriesPage() {
                   </td>
                   <td className="p-4 font-medium text-slate-700">{enq.product.name}</td>
                   <td className="p-4 max-w-xs">
-                    {/* CRITICAL: Rendered exclusively as plain text for XSS safety. */}
                     <p className="text-slate-800 whitespace-pre-wrap">{enq.message}</p>
                     <span className="text-xs text-slate-400 block mt-2">{new Date(enq.created_at).toLocaleString()}</span>
                     

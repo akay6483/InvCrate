@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
-// Cleaned Auth Context - ZERO references to secure_mode
 interface AuthContextType {
   isLoggedIn: boolean;
   checkAuth: () => Promise<void>;
